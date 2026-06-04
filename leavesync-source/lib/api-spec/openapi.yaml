@@ -1,0 +1,669 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Employee Leave Management API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: employees
+    description: Employee operations
+  - name: leave-types
+    description: Leave type operations
+  - name: leave-requests
+    description: Leave request operations
+  - name: balances
+    description: Leave balance operations
+  - name: dashboard
+    description: Dashboard summary operations
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List all employees
+      responses:
+        "200":
+          description: List of employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employee"
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create an employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Get employee by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Update employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeUpdate"
+      responses:
+        "200":
+          description: Updated employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+    delete:
+      operationId: deleteEmployee
+      tags: [employees]
+      summary: Delete employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /leave-types:
+    get:
+      operationId: listLeaveTypes
+      tags: [leave-types]
+      summary: List all leave types
+      responses:
+        "200":
+          description: List of leave types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaveType"
+    post:
+      operationId: createLeaveType
+      tags: [leave-types]
+      summary: Create a leave type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveTypeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveType"
+
+  /leave-types/{id}:
+    patch:
+      operationId: updateLeaveType
+      tags: [leave-types]
+      summary: Update leave type
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveTypeUpdate"
+      responses:
+        "200":
+          description: Updated leave type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveType"
+    delete:
+      operationId: deleteLeaveType
+      tags: [leave-types]
+      summary: Delete leave type
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /leave-requests:
+    get:
+      operationId: listLeaveRequests
+      tags: [leave-requests]
+      summary: List leave requests
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected, cancelled]
+        - name: employeeId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of leave requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaveRequest"
+    post:
+      operationId: createLeaveRequest
+      tags: [leave-requests]
+      summary: Submit a leave request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveRequestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequest"
+
+  /leave-requests/{id}:
+    get:
+      operationId: getLeaveRequest
+      tags: [leave-requests]
+      summary: Get leave request by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Leave request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequest"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateLeaveRequest
+      tags: [leave-requests]
+      summary: Update leave request (e.g. cancel)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveRequestUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequest"
+    delete:
+      operationId: deleteLeaveRequest
+      tags: [leave-requests]
+      summary: Delete leave request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /leave-requests/{id}/approve:
+    post:
+      operationId: approveLeaveRequest
+      tags: [leave-requests]
+      summary: Approve a leave request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewNote"
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequest"
+
+  /leave-requests/{id}/reject:
+    post:
+      operationId: rejectLeaveRequest
+      tags: [leave-requests]
+      summary: Reject a leave request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewNote"
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequest"
+
+  /employees/{id}/balances:
+    get:
+      operationId: getEmployeeBalances
+      tags: [balances]
+      summary: Get leave balances for an employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Balances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaveBalance"
+
+  /employees/{id}/balances/{leaveTypeId}:
+    patch:
+      operationId: updateLeaveBalance
+      tags: [balances]
+      summary: Update leave balance for an employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leaveTypeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveBalanceUpdate"
+      responses:
+        "200":
+          description: Updated balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveBalance"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/upcoming:
+    get:
+      operationId: getUpcomingLeaves
+      tags: [dashboard]
+      summary: Get upcoming approved leaves
+      responses:
+        "200":
+          description: Upcoming leaves
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaveRequest"
+
+  /dashboard/pending:
+    get:
+      operationId: getPendingRequests
+      tags: [dashboard]
+      summary: Get all pending leave requests for manager review
+      responses:
+        "200":
+          description: Pending requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaveRequest"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Employee:
+      type: object
+      required: [id, name, email, role, department, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [employee, manager, admin]
+        department:
+          type: string
+        position:
+          type: ["string", "null"]
+        managerId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    EmployeeInput:
+      type: object
+      required: [name, email, role, department]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [employee, manager, admin]
+        department:
+          type: string
+        position:
+          type: string
+        managerId:
+          type: ["integer", "null"]
+
+    EmployeeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [employee, manager, admin]
+        department:
+          type: string
+        position:
+          type: string
+        managerId:
+          type: ["integer", "null"]
+
+    LeaveType:
+      type: object
+      required: [id, name, defaultDays, color]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        defaultDays:
+          type: integer
+        color:
+          type: string
+        description:
+          type: ["string", "null"]
+
+    LeaveTypeInput:
+      type: object
+      required: [name, defaultDays, color]
+      properties:
+        name:
+          type: string
+        defaultDays:
+          type: integer
+        color:
+          type: string
+        description:
+          type: string
+
+    LeaveTypeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        defaultDays:
+          type: integer
+        color:
+          type: string
+        description:
+          type: string
+
+    LeaveRequest:
+      type: object
+      required: [id, employeeId, leaveTypeId, startDate, endDate, status, totalDays, createdAt]
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        employeeName:
+          type: ["string", "null"]
+        leaveTypeId:
+          type: integer
+        leaveTypeName:
+          type: ["string", "null"]
+        leaveTypeColor:
+          type: ["string", "null"]
+        startDate:
+          type: string
+        endDate:
+          type: string
+        totalDays:
+          type: integer
+        status:
+          type: string
+          enum: [pending, approved, rejected, cancelled]
+        reason:
+          type: ["string", "null"]
+        reviewNote:
+          type: ["string", "null"]
+        reviewedBy:
+          type: ["integer", "null"]
+        reviewedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    LeaveRequestInput:
+      type: object
+      required: [employeeId, leaveTypeId, startDate, endDate, totalDays]
+      properties:
+        employeeId:
+          type: integer
+        leaveTypeId:
+          type: integer
+        startDate:
+          type: string
+        endDate:
+          type: string
+        totalDays:
+          type: integer
+        reason:
+          type: string
+
+    LeaveRequestUpdate:
+      type: object
+      properties:
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [cancelled]
+
+    ReviewNote:
+      type: object
+      properties:
+        reviewNote:
+          type: string
+        reviewedBy:
+          type: integer
+
+    LeaveBalance:
+      type: object
+      required: [id, employeeId, leaveTypeId, totalDays, usedDays, remainingDays]
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        leaveTypeId:
+          type: integer
+        leaveTypeName:
+          type: ["string", "null"]
+        leaveTypeColor:
+          type: ["string", "null"]
+        totalDays:
+          type: integer
+        usedDays:
+          type: integer
+        remainingDays:
+          type: integer
+
+    LeaveBalanceUpdate:
+      type: object
+      required: [totalDays]
+      properties:
+        totalDays:
+          type: integer
+
+    DashboardSummary:
+      type: object
+      required: [totalEmployees, pendingRequests, approvedThisMonth, rejectedThisMonth, onLeaveToday, leaveByType]
+      properties:
+        totalEmployees:
+          type: integer
+        pendingRequests:
+          type: integer
+        approvedThisMonth:
+          type: integer
+        rejectedThisMonth:
+          type: integer
+        onLeaveToday:
+          type: integer
+        leaveByType:
+          type: array
+          items:
+            type: object
+            required: [leaveTypeName, count, color]
+            properties:
+              leaveTypeName:
+                type: string
+              count:
+                type: integer
+              color:
+                type: string
